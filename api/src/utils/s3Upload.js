@@ -22,6 +22,9 @@ const s3 = new AWS.S3({
 });
 
 const bucketName = bucketNameValue;
+// Base folder inside the bucket, same setting fileUploadService uses, so every
+// upload from this deployment lands under one prefix.
+const baseFolder = (getOptionalEnvVar('SPACES_FOLDER') || '').replace(/^\/+|\/+$/g, '');
 
 /**
  * Upload file to DigitalOcean Spaces
@@ -51,7 +54,7 @@ const uploadToSpaces = async (file, folder = 'uploads', options = {}) => {
       }
     }
 
-    const fileName = `${folder}/${Date.now()}-${originalName.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const fileName = [baseFolder, folder, `${Date.now()}-${originalName.replace(/[^a-zA-Z0-9.-]/g, '_')}`].filter(Boolean).join('/');
 
     const params = {
       Bucket: bucketName,
