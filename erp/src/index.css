@@ -1,0 +1,822 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Voice waveform bar animation */
+@keyframes voiceWave {
+  0%   { transform: scaleY(0.15); }
+  100% { transform: scaleY(1); }
+}
+
+/* ── Footer panel ────────────────────────────────────────────────────────
+   A dark tint of the site's own brand colour rather than flat black, so the
+   footer still reads as part of this franchise's palette — darker than any
+   button or accent on the page, but never plain black. Tracks --primary
+   directly, so it follows a franchise's custom colour (Website Settings →
+   Colours & Appearance) with no separate setting of its own. */
+.site-footer-panel {
+  background-color: color-mix(in srgb, hsl(var(--primary)) 35%, black);
+}
+
+/* Desktop footer card: the same dark brand base, lit from the upper left with
+   a faint second-brand-colour glow in the lower right. */
+.site-footer-card {
+  background:
+    radial-gradient(ellipse 50% 95% at 30% 0%, color-mix(in srgb, hsl(var(--primary)) 32%, transparent), transparent 72%),
+    radial-gradient(ellipse 38% 80% at 100% 100%, color-mix(in srgb, hsl(var(--brand-lime)) 12%, transparent), transparent 70%),
+    color-mix(in srgb, hsl(var(--primary)) 35%, black);
+}
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* White & blue theme matching logo (#00B0E6, #00ABD1) */
+    --background: 0 0% 100%;
+    --foreground: 199 89% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 199 89% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 199 89% 15%;
+
+    --primary: 199 89% 45%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 199 89% 55%;
+    --primary-dark: 199 89% 38%;
+
+    --secondary: 199 60% 96%;
+    --secondary-foreground: 199 89% 25%;
+
+    --muted: 199 25% 96%;
+    --muted-foreground: 199 15% 45%;
+
+    --accent: 199 89% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 76% 36%;
+    --warning: 38 92% 50%;
+    --info: 199 89% 48%;
+
+    --border: 199 20% 90%;
+    --input: 199 20% 90%;
+    --ring: 199 89% 45%;
+
+    --radius: 0.75rem;
+
+    /* Brand accent family — the header pills, bottom bar and calculator chrome.
+       These are only the DEFAULT, sampled from the bundled logo (src/assets/logo.png):
+       #003830 deep green, #105030 green, #C8D840 lime, #E86020 orange.
+       A franchise that sets its own palette under Website Settings → Colours
+       overrides all of them at runtime (see themeVars in lib/siteColors.ts), so
+       each franchise's chrome follows its own logo rather than this one. */
+    --brand-green-dark: 171 90% 11%;
+    --brand-green: 150 67% 19%;
+    --brand-green-mid: 145 50% 27%;
+    --brand-lime: 66 66% 55%;
+    --brand-orange: 19 81% 52%;
+    --gradient-brand: linear-gradient(135deg, hsl(171 90% 10%) 0%, hsl(150 67% 19%) 42%, hsl(96 40% 32%) 100%);
+
+    --gradient-primary: linear-gradient(135deg, hsl(199 89% 38%), hsl(199 89% 50%));
+    --gradient-secondary: linear-gradient(135deg, hsl(199 60% 92%), hsl(199 70% 96%));
+    --gradient-hero: linear-gradient(135deg, hsl(199 89% 42%), hsl(199 89% 48%), hsl(199 85% 55%));
+
+    --shadow-elegant: 0 10px 30px -10px hsl(199 89% 45% / 0.2);
+    --shadow-glow: 0 0 40px hsl(199 89% 45% / 0.25);
+
+    --sidebar-background: 0 0% 99%;
+    --sidebar-foreground: 199 89% 20%;
+    --sidebar-primary: 199 89% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 199 40% 94%;
+    --sidebar-accent-foreground: 199 89% 20%;
+    --sidebar-border: 199 20% 91%;
+    --sidebar-ring: 199 89% 45%;
+  }
+
+  .dark {
+    --background: 199 50% 8%;
+    --foreground: 0 0% 98%;
+
+    --card: 199 45% 11%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 199 45% 11%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 199 89% 50%;
+    --primary-foreground: 199 89% 10%;
+    --primary-light: 199 89% 60%;
+    --primary-dark: 199 89% 40%;
+
+    --secondary: 199 40% 18%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 199 35% 15%;
+    --muted-foreground: 199 15% 65%;
+
+    --accent: 199 89% 50%;
+    --accent-foreground: 199 89% 10%;
+
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    --success: 142 76% 46%;
+    --warning: 38 92% 60%;
+    --info: 199 89% 58%;
+
+    --border: 199 35% 20%;
+    --input: 199 35% 20%;
+    --ring: 199 89% 50%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(199 89% 40%), hsl(199 89% 55%));
+    --gradient-secondary: linear-gradient(135deg, hsl(199 40% 18%), hsl(199 50% 22%));
+    --gradient-hero: linear-gradient(135deg, hsl(199 50% 8%), hsl(199 45% 12%), hsl(199 40% 16%));
+
+    --shadow-elegant: 0 10px 30px -10px hsl(0 0% 0% / 0.5);
+    --shadow-glow: 0 0 40px hsl(199 89% 50% / 0.3);
+
+    --sidebar-background: 199 45% 10%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 199 89% 50%;
+    --sidebar-primary-foreground: 199 89% 10%;
+    --sidebar-accent: 199 40% 16%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 199 35% 20%;
+    --sidebar-ring: 199 89% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  /* Compact admin scale — all rem-based sizes (fonts, paddings, gaps)
+     shrink proportionally to a standard minimal admin density.
+     Applied by the admin <Layout /> so the public site keeps its scale. */
+  html.compact-ui {
+    font-size: 14px;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* ── App design system ─────────────────────────────────────────────────────
+   The signed-in surfaces only: the admin panel, the beneficiary portal and
+   Global Admin. Each of them puts .compact-ui on <html> (hooks/useCompactUI) and
+   renders inside <AppSurface> (components/ui/app-surface), which switches the
+   shadcn primitives to this look. The public website and the login page never
+   get either, so nothing here reaches them.
+
+   Colour still comes from the active admin colour theme (--primary and friends,
+   themes/*.css + Settings), so the theme picker and dark mode keep working: this
+   layer only adds neutrals, depth and type, and mixes its dark chrome from
+   whatever --primary currently is. Headings and figures use the public site's
+   Clash Display; UI copy uses Inter, which keeps dense tables on one line where
+   the site's wider Montserrat would wrap them. */
+html.compact-ui {
+  --app-canvas: color-mix(in srgb, hsl(var(--primary)) 4%, hsl(220 24% 97%));
+  --app-ink: color-mix(in srgb, hsl(var(--primary)) 20%, hsl(224 52% 7%));
+  --app-ink-raised: color-mix(in srgb, hsl(var(--primary)) 26%, hsl(224 44% 12%));
+  --app-hero: linear-gradient(
+    125deg,
+    color-mix(in srgb, hsl(var(--primary)) 45%, hsl(224 52% 9%)) 0%,
+    color-mix(in srgb, hsl(var(--primary)) 78%, hsl(224 52% 9%)) 58%,
+    color-mix(in srgb, hsl(var(--primary-light)) 85%, hsl(224 52% 9%)) 100%
+  );
+  --app-shadow-xs: 0 1px 2px 0 hsl(224 40% 12% / 0.05);
+  --app-shadow-sm: 0 1px 2px 0 hsl(224 40% 12% / 0.04), 0 4px 14px -6px hsl(224 40% 12% / 0.08);
+  --app-shadow-md: 0 2px 4px -1px hsl(224 40% 12% / 0.05), 0 14px 32px -10px hsl(224 40% 12% / 0.14);
+  --app-shadow-lg: 0 32px 72px -20px hsl(224 40% 12% / 0.32), 0 2px 6px hsl(224 40% 12% / 0.06);
+
+  font-family: "Inter", "Anek Malayalam", system-ui, sans-serif;
+  font-feature-settings: "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-color: hsl(var(--foreground) / 0.2) transparent;
+}
+
+html.compact-ui.dark {
+  --app-canvas: hsl(var(--background));
+  --app-ink: color-mix(in srgb, hsl(var(--background)) 70%, black);
+  --app-ink-raised: color-mix(in srgb, hsl(var(--background)) 85%, white);
+  --app-shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+  --app-shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.3), 0 4px 14px -6px hsl(0 0% 0% / 0.4);
+  --app-shadow-md: 0 2px 4px -1px hsl(0 0% 0% / 0.3), 0 14px 32px -10px hsl(0 0% 0% / 0.5);
+  --app-shadow-lg: 0 32px 72px -20px hsl(0 0% 0% / 0.7);
+}
+
+html.compact-ui body {
+  background-color: var(--app-canvas);
+}
+
+html.compact-ui ::selection {
+  background-color: hsl(var(--primary) / 0.18);
+}
+
+/* Headings in the display face. Clash Display is loaded at 400–600, so a
+   font-bold heading resolves to the 600 cut rather than a synthesised bold. */
+html.compact-ui :is(h1, h2) {
+  font-family: "Clash Display", "Montserrat", "Anek Malayalam", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Page titles. ~70 admin pages open with <h1 className="text-lg font-bold">;
+   inside the admin content column that becomes a proper page heading. */
+html.compact-ui .app-main h1:is(.text-lg, .text-xl, .text-2xl) {
+  font-size: 1.625rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+
+html.compact-ui .app-main h1:is(.text-lg, .text-xl, .text-2xl) + p {
+  margin-top: 0.3rem;
+}
+
+/* Figures line up in columns. */
+html.compact-ui table {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer utilities {
+  .app-canvas {
+    background-color: var(--app-canvas);
+  }
+  .app-ink {
+    background-color: var(--app-ink);
+  }
+  .app-hero {
+    background-image: var(--app-hero);
+  }
+  /* The login page's dot texture, for dark brand bands. */
+  .app-dots {
+    background-image: radial-gradient(hsl(0 0% 100% / 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .app-dots-muted {
+    background-image: radial-gradient(hsl(var(--primary) / 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+@layer utilities {
+  /* Hidden scrollbar with smooth scrolling (sidebar & flyout menus) */
+  .scrollbar-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ==================== Print Styles ==================== */
+@media print {
+  /* Hide navigation, sidebar, header, and non-essential UI when printing */
+  nav,
+  aside,
+  header,
+  .sidebar,
+  .no-print,
+  [data-sidebar],
+  [role="navigation"],
+  button,
+  .pagination,
+  .filters {
+    display: none !important;
+  }
+
+  /* Reset backgrounds and shadows for print */
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 12px !important;
+  }
+
+  /* Let content flow naturally */
+  main,
+  .main-content,
+  [role="main"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Ensure tables print cleanly */
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 10px !important;
+  }
+
+  th, td {
+    border: 1px solid #ccc !important;
+    padding: 4px 6px !important;
+    text-align: left !important;
+  }
+
+  th {
+    background-color: #f0f0f0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Page breaks */
+  .page-break {
+    page-break-before: always;
+  }
+
+  /* Prevent cards from breaking across pages */
+  .card, [class*="Card"] {
+    page-break-inside: avoid;
+  }
+}
+
+/* ── Scroll reveal ───────────────────────────────────────────────────────────
+   Sections start shifted down and transparent; <Reveal> adds .is-visible when
+   the element first intersects the viewport. Motion is dropped entirely for
+   users who ask for reduced motion — the content still renders, just static. */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+.reveal {
+  opacity: 0;
+}
+
+.reveal.is-visible {
+  animation: reveal-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Once the entrance has played, drop the animation completely. A finished
+   transform animation keeps resolving to an identity matrix, and ANY transform
+   makes the element a containing block for position: fixed descendants — which
+   breaks ScrollTrigger pinning inside it (the Schemes card stack). After the
+   animation is removed the transform is genuinely `none` again. */
+.reveal.is-done {
+  opacity: 1;
+  animation: none;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-visible,
+  .reveal.is-done {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ── Title word reveal ───────────────────────────────────────────────────────
+   <AnimatedTitle> splits a heading into words; each one slides up from behind
+   its own mask on a stagger. Same reduced-motion escape hatch as .reveal — the
+   words render in place, just without the motion. */
+@keyframes title-word-up {
+  from { opacity: 0; transform: translate3d(0, 110%, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+.anim-title-word {
+  display: inline-block;
+  overflow: hidden;
+  /* Descenders (g, j, y) drop below the baseline, and the mask would clip them
+     once the word settles. Pad the box, then take the space straight back so
+     the heading's line box is unchanged. */
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.anim-title-word > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 110%, 0);
+}
+
+.anim-title.is-visible .anim-title-word > span {
+  animation: title-word-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--word-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-title-word > span,
+  .anim-title.is-visible .anim-title-word > span {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ── Sticky hero covered on scroll ─────────────────────────────────────────
+   Pure-CSS "sheet pulled over a pinned background" effect for the public
+   home page (see SiteHome). DOM order must be:
+     <section class="site-hero">…</section>
+     <div class="site-page-body">…everything else…</div>
+   `sticky` pins the hero at the viewport top while the next sibling —
+   higher in stacking order with an opaque background — slides up over it.
+   Zero JavaScript involved. */
+.site-hero {
+  position: sticky;
+  /* Pinned under the sticky header rather than under the top of the window, and
+     a viewport *minus* that header. `--site-header-h` is published by
+     SiteHeader (it varies: utility bar + tall logo from `lg`, an app bar
+     below). Pinning at 0 with a full-viewport height pushed the band's copy
+     down by the header's height and ran the frame off the bottom of the
+     screen, leaving a strip of nothing above the eyebrow. */
+  top: var(--site-header-h, 0px);
+  z-index: 0;
+  height: calc(100vh - var(--site-header-h, 0px)); /* fallback for browsers without svh */
+  height: calc(100svh - var(--site-header-h, 0px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The hero band itself (IllustratedHero / HeroBannerSlider root section)
+   stretches to fill the pinned frame and centers its copy vertically, so
+   a short hero never leaves a blank strip at the bottom of the frame. */
+.site-hero > section {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* This is what does the "covering": it must sit above .site-hero in
+   stacking order AND be opaque, otherwise the pinned hero shows through. */
+.site-page-body {
+  position: relative;
+  z-index: 1;
+  background: hsl(var(--background));
+  /* Soft lifted edge so the body reads as a sheet sliding over the hero. */
+  box-shadow: 0 -16px 48px -16px rgb(0 0 0 / 0.28);
+}
+
+/* Small/mobile screens: drop the full-screen pin — a pinned 100svh hero
+   feels cramped on short viewports — and let the hero size to its content. */
+@media (max-width: 767px) {
+  .site-hero {
+    position: relative;
+    /* The sticky `top` offset must go with the pin: on a relative box it
+       shifts the hero down by the header's height, opening a gap under the
+       header and sliding the hero's bottom strip (the slide dots) under the
+       page body that follows. */
+    top: auto;
+    height: auto;
+    overflow: visible;
+    display: block;
+  }
+  .site-hero > section {
+    height: auto;
+    display: block;
+  }
+  .site-page-body {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sticky positioning is not motion, so the effect itself stays; this only
+     documents the intent — no animation to disable here. */
+}
+
+/* ── Filterable project grid ("Our Projects") ──────────────────────────────
+   Card image sits in a fixed-aspect box washed with the active category's
+   soft tint, so the frame never looks broken while the photo loads (the
+   photo fades in via .loaded) or when the item has no photo at all (a
+   centred fallback icon is shown instead — a genuine "no photo" state, not
+   a loading state). Category switches show .proj-skeleton blocks, then the
+   whole grid mounts at once with .proj-card-grid. Class names are prefixed
+   (proj-) so they cannot collide with the generic ui/skeleton. */
+.proj-card-image {
+  aspect-ratio: 16 / 10;
+  background: var(--category-tint, hsl(var(--muted)));
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.proj-card-image img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.proj-card-image img.loaded {
+  opacity: 1;
+}
+.proj-card-image .fallback-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.5;
+  color: var(--category-accent, currentColor);
+}
+/* Side-by-side card variant (photo left, text right): a squarer frame suits
+   the narrower image column. Declared after the base so it wins. */
+.proj-card-image-side {
+  aspect-ratio: 4 / 3;
+}
+.proj-skeleton {
+  background: hsl(var(--muted));
+  border-radius: 1rem;
+  min-height: 320px; /* match card height so the switch does not jump */
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+/* Light sweeping across the /donate progress bar while a campaign is live */
+@keyframes campaign-sheen {
+  from { background-position: 200% 0; }
+  to { background-position: -100% 0; }
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+/* Applied once, to the grid container — the whole set appears together. */
+.proj-card-grid {
+  animation: grid-in 0.5s both;
+}
+@keyframes grid-in {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Static muted block, and an opacity-only entrance — no pulse, no lift. */
+  .proj-skeleton {
+    animation: none;
+  }
+  .proj-card-grid {
+    animation-name: proj-grid-fade;
+  }
+  @keyframes proj-grid-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* ── Ambient mark drift ────────────────────────────────────────────────────
+   Slow float for decorative marks (hero dots, silhouettes). Uses the
+   independent `translate`/`rotate` properties — never `transform` — so it
+   composes with Tailwind translate utilities instead of overriding them. */
+@keyframes mark-drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50%      { translate: 8px -12px; rotate: 2deg; }
+}
+
+.drift-mark {
+  animation: mark-drift 5.2s ease-in-out infinite;
+  animation-delay: var(--drift-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-mark {
+    animation: none;
+  }
+}
+
+/* ── Associate logo marquee ────────────────────────────────────────────────
+   A row of partner logos drifting right to left without end, which the
+   visitor can also grab and drag (mouse or touch). AssociatesMarquee.tsx
+   keeps one position along the track and applies it as a transform, wrapping
+   by exactly one copy's width: the track holds its logo list twice, so the
+   second copy lands precisely where the first began and the loop shows no
+   seam. That exact figure is why the spacing lives on each tile as a trailing
+   margin rather than in a flex `gap`: with a gap the two copies would be
+   separated by one extra gap that half the width does not account for, and
+   the row would hitch on every lap.
+
+   Pausing (hover, focus, reduced motion) and the mobile/desktop speeds live
+   in the component's frame loop, not here. */
+.associate-marquee {
+  cursor: grab;
+  /* Let the browser pass vertical page-scroll gestures through untouched;
+     horizontal movement is claimed by the pointer handlers. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.associate-marquee--grabbing {
+  cursor: grabbing;
+}
+
+.associate-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+/* ── Parallax cards ──────────────────────────────────────────────────────────
+   useParallax() writes --parallax-y onto the media node as the card travels
+   through the viewport; useTilt() writes --tilt-x/--tilt-y as the pointer moves
+   over the card. Both are plain custom properties set straight on the element,
+   so the browser only ever recomputes a transform — no React re-render, no
+   layout. Reduced motion leaves every card flat and still. */
+.parallax-media {
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+/* The media is oversized so the vertical drift never uncovers the frame edge:
+   the 0.5rem of bleed on each side is the headroom useParallax() moves into. */
+.parallax-frame > .parallax-media {
+  position: absolute;
+  inset: -3.5rem 0;
+}
+
+.tilt-card {
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  /* Long enough to smooth the pointer, short enough not to lag behind it.
+     box-shadow rides along because this rule replaces the Tailwind
+     `transition-shadow` the cards carry. */
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease;
+}
+
+/* Floats a child above the card face so the tilt separates it from the image. */
+.tilt-layer {
+  transform: translate3d(0, 0, 38px);
+}
+
+/* ── Hero layers follow the pointer ──────────────────────────────────────────
+   usePointerParallax() writes --pointer-x / --pointer-y (-1..1, centre = 0)
+   onto the hero section. Each layer inside declares its own --depth in pixels,
+   and the two axes are scaled differently (1 and 0.55) because the hero band is
+   far wider than it is tall — matching the axes keeps the motion feeling round
+   rather than stretched.
+
+   These layers also carry the `drift-mark` idle animation, which animates the
+   independent `translate`/`rotate` properties rather than `transform`. The two
+   compose, so the marks keep breathing while also tracking the pointer.
+
+   The transition is what turns discrete pointer samples into a glide: the
+   handler writes a fresh target every frame and the browser eases towards it,
+   so the hero reads as damped rather than snapping to the cursor. */
+.hero-layer {
+  transform: translate3d(
+    calc(var(--pointer-x, 0) * var(--depth, 0) * 1px),
+    calc(var(--pointer-y, 0) * var(--depth, 0) * 0.55px),
+    0
+  );
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* The artwork also leans, so the band has a front face instead of being a flat
+   picture that merely slides. Kept to a few degrees: past that the collage
+   stops reading as a photograph and starts reading as a skew. */
+.hero-tilt {
+  transform: perspective(1600px)
+    rotateY(calc(var(--pointer-x, 0) * 4deg))
+    rotateX(calc(var(--pointer-y, 0) * -2.6deg))
+    translate3d(
+      calc(var(--pointer-x, 0) * var(--depth, 0) * 1px),
+      calc(var(--pointer-y, 0) * var(--depth, 0) * 0.55px),
+      0
+    );
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-media,
+  .tilt-card,
+  .tilt-layer,
+  .hero-layer,
+  .hero-tilt {
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .parallax-frame > .parallax-media {
+    inset: 0;
+  }
+}
+
+/* ── Public-site typography ──────────────────────────────────────────────────
+   The marketing site runs a different type system from the ERP: Montserrat for
+   UI and body copy, Clash Display for section headings, Anek Malayalam for news
+   card titles — all three loaded in index.html. The `.site-font` class is put on
+   the public site's outermost wrapper only, so the admin keeps Tailwind's
+   default stack and nothing here leaks into a dashboard.
+
+   Display headings run a tight line-height and slightly negative tracking
+   because Clash Display is a display face: at its natural spacing the counters
+   look loose at these sizes. */
+.site-font {
+  font-family: "Montserrat", "Anek Malayalam", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-font h1,
+.site-font h2,
+.site-font h3,
+.site-font h4 {
+  font-family: "Clash Display", "Montserrat", "Anek Malayalam", system-ui, sans-serif;
+  letter-spacing: -0.028em;
+  line-height: 1.02;
+}
+
+/* Weights track the live site: page and hero headings are set at 400–500 —
+   Clash Display is drawn for display sizes and reads heavy above that — while
+   the small card headings need 500 to hold their own next to body copy. */
+.site-font h1 {
+  font-weight: 500;
+}
+
+.site-font h2 {
+  font-weight: 400;
+}
+
+.site-font h3,
+.site-font h4 {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+
+/* ── Campaign tile ───────────────────────────────────────────────────────────
+   The marketing site's campaign cards are rounded rectangles with a circular
+   bite taken out of the top-right corner. It is a mask rather than a second
+   element sitting on top, so the notch reads as a hole through whatever is
+   behind it — a white patch would break the moment the band changed colour. */
+.campaign-tile {
+  border-radius: 1.5rem;
+  -webkit-mask-image: radial-gradient(circle 2.25rem at top right, transparent 97%, #000 100%);
+  mask-image: radial-gradient(circle 2.25rem at top right, transparent 97%, #000 100%);
+}
+
+/* Rich-text bodies (admin editor + public RichContent). */
+.rich-content { line-height: 1.7; overflow-wrap: anywhere; }
+.rich-content p { margin: 0 0 1em; }
+.rich-content h2 { font-size: 1.5em; font-weight: 600; margin: 1.2em 0 0.5em; line-height: 1.25; }
+.rich-content h3 { font-size: 1.25em; font-weight: 600; margin: 1.1em 0 0.4em; line-height: 1.3; }
+.rich-content ul { list-style: disc; padding-left: 1.5em; margin: 0 0 1em; }
+.rich-content ol { list-style: decimal; padding-left: 1.5em; margin: 0 0 1em; }
+.rich-content blockquote { border-left: 3px solid hsl(var(--primary)); padding-left: 1em; margin: 0 0 1em; font-style: italic; opacity: 0.85; }
+.rich-content a { color: hsl(var(--primary)); text-decoration: underline; }
+.rich-editor:empty::before { content: attr(data-placeholder); color: hsl(var(--muted-foreground)); pointer-events: none; }
+
+/* Tables from the editor's table tool. Look = data-style tokens:
+   grid (default) | striped | minimal, plus "compact" and "fit" (shrink to content). */
+.rich-content .rt-scroll { overflow-x: auto; margin: 0 0 1.25em; -webkit-overflow-scrolling: touch; }
+.rich-content .rt-scroll > table { margin: 0; }
+.rich-content table { width: 100%; border-collapse: collapse; margin: 0 0 1.25em; font-size: 0.95em; line-height: 1.5; overflow-wrap: normal; }
+.rich-content table[data-style~="fit"] { width: auto; }
+.rich-content th, .rich-content td { border: 1px solid hsl(var(--border)); padding: 0.6em 0.85em; text-align: left; vertical-align: top; min-width: 4em; }
+.rich-content table[data-style~="compact"] th, .rich-content table[data-style~="compact"] td { padding: 0.3em 0.55em; }
+.rich-content thead th { background: hsl(var(--primary) / 0.08); color: hsl(var(--foreground)); font-weight: 600; }
+.rich-content th p, .rich-content td p { margin: 0; }
+.rich-content table[data-style~="striped"] tbody tr:nth-child(even) td { background: hsl(var(--muted) / 0.7); }
+.rich-content table[data-style~="striped"] th, .rich-content table[data-style~="striped"] td { border-color: hsl(var(--border) / 0.6); }
+.rich-content table[data-style~="minimal"] th, .rich-content table[data-style~="minimal"] td { border-left: 0; border-right: 0; }
+.rich-content table[data-style~="minimal"] thead th { background: transparent; border-top: 0; border-bottom-width: 2px; border-bottom-color: hsl(var(--primary) / 0.5); }
+
+/* Inline images from the editor's image tool: <figure data-align data-size>,
+   or data-layout="row" for pictures side by side. Floats (left/right) let the
+   following paragraphs wrap; they stack full width on phones. */
+.rich-content::after { content: ""; display: table; clear: both; }
+.rich-content figure { margin: 1.25em auto; width: 70%; }
+.rich-content figure img { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
+.rich-content figcaption { margin-top: 0.5em; font-size: 0.85em; line-height: 1.4; text-align: center; color: hsl(var(--muted-foreground)); }
+.rich-content figure[data-size="sm"] { width: 35%; }
+.rich-content figure[data-size="md"] { width: 50%; }
+.rich-content figure[data-size="lg"] { width: 70%; }
+.rich-content figure[data-align="full"] { width: 100%; }
+.rich-content figure[data-align="left"] { float: left; margin: 0.3em 1.5em 1em 0; }
+.rich-content figure[data-align="right"] { float: right; margin: 0.3em 0 1em 1.5em; }
+.rich-content figure[data-align="left"][data-size="lg"], .rich-content figure[data-align="right"][data-size="lg"] { width: 60%; }
+.rich-content figure[data-layout="row"] { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75em; }
+.rich-content figure[data-layout="row"] img { aspect-ratio: 4 / 3; object-fit: cover; }
+.rich-content figure[data-layout="row"] figcaption { grid-column: 1 / -1; margin-top: 0; }
+/* Blocks that should start below a floated image instead of beside it. */
+.rich-content .rt-scroll, .rich-content > table, .rich-content figure[data-align="center"], .rich-content figure[data-align="full"], .rich-content figure[data-layout="row"] { clear: both; }
+@media (max-width: 639px) {
+  .rich-content figure[data-align="left"], .rich-content figure[data-align="right"] { float: none; width: 100%; margin: 1em 0; }
+  .rich-content figure[data-size="sm"], .rich-content figure[data-size="md"] { width: 100%; }
+}
+.rich-editor figure { cursor: pointer; }
+.rich-editor figure[data-selected] { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; border-radius: 0.75rem; }
