@@ -59,6 +59,9 @@ class BeneficiaryApplicationController {
         console.log('- First scheme:', schemes[0].name);
       }
 
+      // Applications belong to the Beneficiary record, not to the login user
+      const beneficiary = await Beneficiary.findOne({ phone: req.user.phone, isDeleted: { $ne: true }, ...buildFranchiseReadFilter(req) });
+
       // Add additional information for each scheme
       const schemesWithStats = await Promise.all(
         schemes.map(async (scheme) => {
@@ -69,12 +72,12 @@ class BeneficiaryApplicationController {
             status: { $in: ['approved', 'completed'] }
           });
 
-          // Check if user has already applied or has a draft
-          const existingApplication = await Application.findOne({
+          // Check if user has already applied (drafts are looked up separately below)
+          const existingApplication = beneficiary && await Application.findOne({
             scheme: scheme._id,
-            applicant: req.user._id,
+            beneficiary: beneficiary._id,
             ...buildFranchiseReadFilter(req),
-            status: { $nin: ['rejected', 'cancelled'] }
+            status: { $nin: ['draft', 'rejected', 'cancelled'] }
           });
 
           // Check for draft specifically (beneficiary-based lookup)
@@ -158,7 +161,7 @@ class BeneficiaryApplicationController {
               : 0,
             
             // Application status
-            hasApplied: !!(existingApplication && existingApplication.status !== 'draft'),
+            hasApplied: !!existingApplication,
             hasDraft: !!draftApplication,
             draftApplicationId: draftApplication?._id,
             existingApplicationId: existingApplication?._id,
@@ -284,12 +287,14 @@ class BeneficiaryApplicationController {
         status: { $in: ['approved', 'completed'] }
       });
 
-      // Check if user has already applied
-      const existingApplication = await Application.findOne({
+      // Check if user has already applied. A draft does not count: the form has to
+      // stay open so it can be continued.
+      const beneficiary = await Beneficiary.findOne({ phone: req.user.phone, isDeleted: { $ne: true }, ...buildFranchiseReadFilter(req) });
+      const existingApplication = beneficiary && await Application.findOne({
         scheme: scheme._id,
-        applicant: req.user._id,
+        beneficiary: beneficiary._id,
         ...buildFranchiseReadFilter(req),
-        status: { $nin: ['rejected', 'cancelled'] }
+        status: { $nin: ['draft', 'rejected', 'cancelled'] }
       });
 
       // Calculate days remaining for application

@@ -514,20 +514,20 @@ const hasAccessToBeneficiary = (req, beneficiary) => {
   
   if (effectiveRole === 'super_admin' || effectiveRole === 'state_admin') return true;
   
-  // Check if user has access based on their adminScope.regions
-  if (adminScope?.regions && adminScope.regions.length > 0) {
-    const userRegions = adminScope.regions.map(r => r.toString());
-    
-    if (effectiveRole === 'district_admin') {
-      return userRegions.includes(beneficiary.district?.toString());
-    } else if (effectiveRole === 'area_admin' || effectiveRole === 'area_president') {
-      return userRegions.includes(beneficiary.area?.toString());
-    } else if (effectiveRole === 'unit_admin') {
-      return userRegions.includes(beneficiary.unit?.toString());
-    }
-  }
-  
-  return false;
+  const level = {
+    district_admin: 'district',
+    area_admin: 'area',
+    area_president: 'area',
+    unit_admin: 'unit'
+  }[effectiveRole];
+  if (!level) return false;
+
+  // Same scope as the list (getUserRegionalFilter): regions first, then the single field
+  const regions = adminScope?.regions?.length ? adminScope.regions : [adminScope?.[level]];
+
+  // The beneficiary's locations may be ids or populated documents
+  const locationId = (beneficiary[level]?._id || beneficiary[level])?.toString();
+  return !!locationId && regions.some(r => r?.toString() === locationId);
 };
 
 const hasAccessToLocation = (req, location) => {

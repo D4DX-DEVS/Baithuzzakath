@@ -56,11 +56,9 @@ export function LocationModal({ open, onOpenChange, location, mode, locationType
   }, [open, mode, location]);
 
   const loadParentLocations = async () => {
-    if (locationType === 'district') return; // Districts don't have parents
-    
     try {
       setLoading(true);
-      const parentType = locationType === 'area' ? 'district' : 'area';
+      const parentType = locationType === 'district' ? 'state' : locationType === 'area' ? 'district' : 'area';
       const response = await locations.getByType(parentType, { active: true });
       
       if (response.success) {
@@ -112,6 +110,16 @@ export function LocationModal({ open, onOpenChange, location, mode, locationType
         return;
       }
 
+      // Beneficiaries can only be added in a district that belongs to a state
+      if (locationType === 'district' && parentLocations.length > 0 && !formData.parent) {
+        toast({
+          title: "Validation Error",
+          description: "State is required",
+          variant: "destructive",
+        });
+        return;
+      }
+
       // Prepare data for API
       // Note: For create/update, parent should be just the ObjectId string
       const locationData: any = {
@@ -120,8 +128,8 @@ export function LocationModal({ open, onOpenChange, location, mode, locationType
         type: locationType
       };
 
-      // Add parent if not district - send just the ObjectId string
-      if (locationType !== 'district' && formData.parent) {
+      // Add parent - send just the ObjectId string
+      if (formData.parent) {
         locationData.parent = formData.parent; // This is already a string (ObjectId)
       }
 
@@ -165,8 +173,9 @@ export function LocationModal({ open, onOpenChange, location, mode, locationType
           <DialogTitle>{getTitle()}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          {/* District Form - Only Name */}
+          {/* District Form - Name, State */}
           {locationType === "district" && (
+            <>
             <div className="space-y-2">
               <Label>District Name *</Label>
               <Input 
@@ -184,6 +193,33 @@ export function LocationModal({ open, onOpenChange, location, mode, locationType
                 </p>
               )}
             </div>
+
+            <div className="space-y-2">
+              <Label>State *</Label>
+              {loading ? (
+                <div className="flex items-center gap-2 p-2 border rounded">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span className="text-sm text-muted-foreground">Loading states...</span>
+                </div>
+              ) : (
+                <Select 
+                  value={formData.parent} 
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, parent: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select state" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {parentLocations.map((parent) => (
+                      <SelectItem key={parent.id} value={parent.id}>
+                        {parent.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+            </>
           )}
 
           {/* Area Form - Name, Code, District */}

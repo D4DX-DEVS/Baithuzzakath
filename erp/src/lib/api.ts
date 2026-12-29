@@ -2709,7 +2709,7 @@ export const globalAdmin = {
   // Franchise CRUD
   listFranchises: () => apiClient.request('/global/franchises'),
   getFranchise: (id: string) => apiClient.request(`/global/franchises/${id}`),
-  createFranchise: (data: { slug: string; displayName: string; orgKey?: string }) =>
+  createFranchise: (data: { slug: string; name: string; displayName: string; orgKey?: string }) =>
     apiClient.request('/global/franchises', { method: 'POST', body: JSON.stringify(data) }),
   updateFranchise: (id: string, data: any) =>
     apiClient.request(`/global/franchises/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
