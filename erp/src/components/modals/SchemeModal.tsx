@@ -230,8 +230,7 @@ export function SchemeModal({ open, onOpenChange, scheme, mode, onSuccess }: Sch
           gender: formData.gender,
           incomeLimit: formData.incomeLimit ? parseInt(formData.incomeLimit) : undefined,
           educationLevel: formData.educationLevel === "any" ? undefined : formData.educationLevel,
-          employmentStatus: formData.employmentStatus === "any" ? undefined : formData.employmentStatus,
-          documents: []
+          employmentStatus: formData.employmentStatus === "any" ? undefined : formData.employmentStatus
         },
         renewalSettings: {
           isRenewable: formData.isRenewable,

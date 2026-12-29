@@ -415,6 +415,30 @@ class SchemeController {
       const isDistributionTimelineUpdated = updateData.distributionTimeline && 
         JSON.stringify(updateData.distributionTimeline) !== JSON.stringify(scheme.distributionTimeline);
 
+      // Object.assign replaces nested objects whole, so carry over the values the
+      // edit form does not know about instead of resetting them.
+      const current = scheme.toObject();
+      if (updateData.budget) {
+        updateData.budget = {
+          allocated: current.budget.allocated,
+          spent: current.budget.spent,
+          ...updateData.budget
+        };
+        const { total, allocated, spent } = updateData.budget;
+        if (total < allocated || total < spent) {
+          return ResponseHelper.error(res, `Total budget cannot be less than the allocated (${allocated}) or spent (${spent}) amount`, 400);
+        }
+      }
+      if (updateData.eligibility) {
+        updateData.eligibility = { documents: current.eligibility?.documents, ...updateData.eligibility };
+      }
+      if (updateData.renewalSettings) {
+        updateData.renewalSettings = {
+          renewalFormConfigured: current.renewalSettings?.renewalFormConfigured,
+          ...updateData.renewalSettings
+        };
+      }
+
       Object.assign(scheme, updateData);
       await scheme.save();
 

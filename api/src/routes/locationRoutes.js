@@ -77,8 +77,12 @@ const locationSchemas = {
       otherwise: Joi.required()
     }),
     parent: commonSchemas.objectId.when('type', {
-      is: Joi.valid('state', 'district'),
-      then: Joi.forbidden(),
+      switch: [
+        { is: 'state', then: Joi.forbidden() },
+        // Its state. Beneficiaries cannot be added in a district without one, but
+        // clients that do not send it yet must keep working.
+        { is: 'district', then: Joi.optional() }
+      ],
       otherwise: Joi.required()
     })
   }),

@@ -204,10 +204,11 @@ router.get('/',
         completedAt: interview.completedAt,
         completedBy: interview.completedBy?.name,
         rescheduleCount: interview.rescheduleCount,
-        state: interview.application.state.name,
-        district: interview.application.district.name,
-        area: interview.application.area.name,
-        unit: interview.application.unit.name
+        // An application can be missing a location (e.g. its district has no state)
+        state: interview.application.state?.name ?? null,
+        district: interview.application.district?.name ?? null,
+        area: interview.application.area?.name ?? null,
+        unit: interview.application.unit?.name ?? null
       }));
 
       res.json({

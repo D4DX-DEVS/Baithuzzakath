@@ -119,7 +119,7 @@ export const BeneficiaryModal: React.FC<BeneficiaryModalProps> = ({
       setFormData({
         name: beneficiary.name,
         phone: beneficiary.phone,
-        state: beneficiary.state._id,
+        state: beneficiary.state?._id || '', // empty when the district had no state
         district: beneficiary.district._id,
         area: beneficiary.area._id,
         unit: beneficiary.unit._id,
@@ -127,7 +127,7 @@ export const BeneficiaryModal: React.FC<BeneficiaryModalProps> = ({
       });
       
       setSearchTerms({
-        state: beneficiary.state.name,
+        state: beneficiary.state?.name || '',
         district: beneficiary.district.name,
         area: beneficiary.area.name,
         unit: beneficiary.unit.name

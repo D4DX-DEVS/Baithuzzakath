@@ -120,7 +120,7 @@ const notificationSchema = new mongoose.Schema({
   targeting: {
     userRoles: [{
       type: String,
-      enum: ['state_admin', 'project_coordinator', 'scheme_coordinator', 'district_admin', 'area_admin', 'unit_admin', 'beneficiary']
+      enum: ['super_admin', 'state_admin', 'project_coordinator', 'scheme_coordinator', 'district_admin', 'area_admin', 'area_president', 'unit_admin', 'beneficiary']
     }],
     regions: [{
       type: mongoose.Schema.Types.ObjectId,

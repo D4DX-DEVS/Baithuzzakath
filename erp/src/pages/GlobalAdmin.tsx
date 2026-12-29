@@ -227,6 +227,7 @@ export default function GlobalAdmin() {
     try {
       const res = await globalAdmin.createFranchise({
         slug: newFranchise.slug.toLowerCase().trim(),
+        name: newFranchise.displayName.trim(),
         displayName: newFranchise.displayName.trim(),
         orgKey: newFranchise.orgKey.trim() || undefined,
       } as any);
