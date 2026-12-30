@@ -249,3 +249,8 @@ secrets/
 uploads/
 storage/
 public/uploads/.DS_Store
+
+# Mobile apps: separate git repos kept inside this folder, never committed here
+/baithuzzakath-app/
+# Old shared app checkout (People's branch) - reference only
+/Baithuzakath-App/
