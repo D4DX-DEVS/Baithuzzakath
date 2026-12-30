@@ -4,9 +4,12 @@ const router = express.Router();
 const notificationService = require('../services/notificationService');
 const Application = require('../models/Application');
 const Interview = require('../models/Interview');
+const Beneficiary = require('../models/Beneficiary');
 const { authenticate, crossFranchiseResolver } = require('../middleware/auth');
 const RBACMiddleware = require('../middleware/rbacMiddleware');
 const { validate } = require('../middleware/validation');
+const { buildFranchiseReadFilter } = require('../utils/franchiseFilterHelper');
+const { buildCoordinatorFilter } = require('../utils/coordinatorScope');
 const Joi = require('joi');
 
 // Build a safe lookup query for an application by either its ObjectId or its
@@ -21,6 +24,46 @@ const buildApplicationQuery = (applicationId, franchiseId) => {
   query.franchise = franchiseId;
   return query;
 };
+
+// Which applications' interviews this user may see and act on, as an Application
+// filter. The franchise membership's role/scope wins over the legacy user fields.
+const buildApplicationScope = async (req) => {
+  const role = req.userFranchise?.role || req.userRole || req.user.role;
+  const adminScope = req.userFranchise?.adminScope || req.user.adminScope;
+
+  if (role === 'super_admin' || role === 'state_admin') return {};
+
+  const coordinatorFilter = buildCoordinatorFilter(role, adminScope);
+  if (coordinatorFilter) return coordinatorFilter;
+
+  // Regions first, then the single field, then regions set on the RBAC role
+  const level = {
+    district_admin: 'district',
+    area_admin: 'area',
+    area_president: 'area',
+    unit_admin: 'unit'
+  }[role];
+  let regions = adminScope?.regions || [];
+  if (regions.length === 0 && adminScope?.[level]) regions = [adminScope[level]];
+  if (regions.length === 0) regions = (await RBACMiddleware.getUserScope(req.user)).regions;
+
+  // No scope at all matches nothing
+  return {
+    $or: [
+      { state: { $in: regions } },
+      { district: { $in: regions } },
+      { area: { $in: regions } },
+      { unit: { $in: regions } }
+    ]
+  };
+};
+
+// Same rule as the list, for acting on one application's interview
+const canAccessApplication = async (req, application) => !!(await Application.exists({
+  _id: application._id,
+  franchise: req.franchiseId,
+  ...(await buildApplicationScope(req))
+}));
 
 // Validation schemas
 const scheduleInterviewSchema = Joi.object({
@@ -104,32 +147,12 @@ router.get('/',
 
       const skip = (parseInt(page) - 1) * parseInt(limit);
       
-      // Build query for interviews
-      let query = {};
+      // Interviews have no region fields, so scope them through their applications
+      const franchiseFilter = buildFranchiseReadFilter(req);
+      const applicationFilter = { ...franchiseFilter, ...(await buildApplicationScope(req)) };
 
-      // Apply user scope filtering (bypass for super_admin and state_admin)
-      const isSuperAdmin = req.user.role === 'super_admin';
-      const isStateAdmin = req.user.role === 'state_admin';
-      
-      if (!isSuperAdmin && !isStateAdmin) {
-        const userScope = await RBACMiddleware.getUserScope(req.user);
-        if (userScope.regions && userScope.regions.length > 0) {
-          // Since interviews don't have direct region fields, we need to filter through applications
-          const Application = require('../models/Application');
-          const applicationsInScope = await Application.find({
-            franchise: req.franchiseId,
-            $or: [
-              { state: { $in: userScope.regions } },
-              { district: { $in: userScope.regions } },
-              { area: { $in: userScope.regions } },
-              { unit: { $in: userScope.regions } }
-            ]
-          }).select('_id');
-          
-          const applicationIds = applicationsInScope.map(app => app._id);
-          query.application = { $in: applicationIds };
-        }
-      }
+      // Build query for interviews
+      const query = { ...franchiseFilter };
 
       // Filter by status
       if (status !== 'all') {
@@ -147,6 +170,20 @@ router.get('/',
           $lt: nextDay
         };
       }
+
+      // Search by application number or beneficiary name, across all pages
+      if (search) {
+        const searchRegex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        const beneficiaryIds = await Beneficiary.distinct('_id', { ...franchiseFilter, name: searchRegex });
+        applicationFilter.$and = [
+          { $or: [{ applicationNumber: searchRegex }, { beneficiary: { $in: beneficiaryIds } }] }
+        ];
+      }
+
+      // Keep only applications in scope; this also leaves out interviews whose
+      // application was deleted, so the list and the total agree
+      applicationFilter._id = { $in: await Interview.distinct('application', query) };
+      query.application = { $in: await Application.distinct('_id', applicationFilter) };
 
       const interviews = await Interview.find(query)
         .populate({
@@ -168,20 +205,10 @@ router.get('/',
         .skip(skip)
         .limit(parseInt(limit));
 
-      // Apply search filter after population if needed
-      let filteredInterviews = interviews;
-      if (search) {
-        const searchRegex = new RegExp(search, 'i');
-        filteredInterviews = interviews.filter(interview => 
-          interview.application.applicationNumber.match(searchRegex) ||
-          interview.application.beneficiary.name.match(searchRegex)
-        );
-      }
-
       const total = await Interview.countDocuments(query);
 
       // Transform data for frontend
-      const interviewData = filteredInterviews.map(interview => ({
+      const interviewData = interviews.map(interview => ({
         id: interview._id,
         interviewNumber: interview.interviewNumber,
         applicationId: interview.application._id,
@@ -326,15 +353,14 @@ router.post('/schedule/:applicationId',
       }
 
       // Check if user has permission to schedule interview for this application
-      // Temporarily disabled for debugging
-      // const hasPermission = await RBACMiddleware.checkApplicationAccess(req.user, application);
-      // if (!hasPermission) {
-      //   return res.status(403).json({
-      //     success: false,
-      //     message: 'Access denied for this application',
-      //     timestamp: new Date().toISOString()
-      //   });
-      // }
+      const hasPermission = await canAccessApplication(req, application);
+      if (!hasPermission) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied for this application',
+          timestamp: new Date().toISOString()
+        });
+      }
 
       // Create new interview record
       const interview = new Interview({
@@ -518,7 +544,7 @@ router.put('/:applicationId',
       }
 
       // Check permission
-      const hasPermission = await RBACMiddleware.checkApplicationAccess(req.user, application);
+      const hasPermission = await canAccessApplication(req, application);
       if (!hasPermission) {
         return res.status(403).json({
           success: false,
@@ -745,17 +771,14 @@ router.patch('/:id/complete',
         applicationNumber: application.applicationNumber
       });
       
-      // Super admin and state admin have full access
-      if (req.user.role !== 'super_admin' && req.user.role !== 'state_admin') {
-        const hasPermission = await RBACMiddleware.checkApplicationAccess(req.user, application);
-        if (!hasPermission) {
-          console.log('❌ Access denied for user:', req.user.role);
-          return res.status(403).json({
-            success: false,
-            message: 'Access denied for this application',
-            timestamp: new Date().toISOString()
-          });
-        }
+      const hasPermission = await canAccessApplication(req, application);
+      if (!hasPermission) {
+        console.log('❌ Access denied for user:', req.user.role);
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied for this application',
+          timestamp: new Date().toISOString()
+        });
       }
       
       console.log('✅ Access granted');
@@ -1094,7 +1117,7 @@ router.patch('/interview/:interviewId/complete',
       console.log('📝 Request data:', { result, notes });
 
       // Find the interview by ID
-      const interview = await Interview.findById(interviewId);
+      const interview = await Interview.findOne({ _id: interviewId, franchise: req.franchiseId });
       
       if (!interview) {
         console.log('❌ Interview not found');
@@ -1108,7 +1131,7 @@ router.patch('/interview/:interviewId/complete',
       console.log('📋 Found interview:', interview.interviewNumber);
 
       // Get the application for this interview
-      const application = await Application.findById(interview.application);
+      const application = await Application.findOne({ _id: interview.application, franchise: req.franchiseId });
       
       if (!application) {
         console.log('❌ Application not found');
@@ -1132,17 +1155,14 @@ router.patch('/interview/:interviewId/complete',
       }
 
       // Check permission
-      // Super admin and state admin have full access
-      if (req.user.role !== 'super_admin' && req.user.role !== 'state_admin') {
-        const hasPermission = await RBACMiddleware.checkApplicationAccess(req.user, application);
-        if (!hasPermission) {
-          console.log('❌ Access denied');
-          return res.status(403).json({
-            success: false,
-            message: 'Access denied for this application',
-            timestamp: new Date().toISOString()
-          });
-        }
+      const hasPermission = await canAccessApplication(req, application);
+      if (!hasPermission) {
+        console.log('❌ Access denied');
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied for this application',
+          timestamp: new Date().toISOString()
+        });
       }
 
       console.log('✅ Access granted');
@@ -1424,7 +1444,7 @@ router.patch('/:applicationId/cancel',
       }
 
       // Check permission
-      const hasPermission = await RBACMiddleware.checkApplicationAccess(req.user, application);
+      const hasPermission = await canAccessApplication(req, application);
       if (!hasPermission) {
         return res.status(403).json({
           success: false,
@@ -1438,6 +1458,16 @@ router.patch('/:applicationId/cancel',
       application.interview.notes = `Interview cancelled: ${reason}`;
 
       await application.save();
+
+      // Cancel the interview record too, or it stays in the list as scheduled
+      const openInterviews = await Interview.find({
+        application: application._id,
+        franchise: req.franchiseId,
+        status: 'scheduled'
+      });
+      for (const interview of openInterviews) {
+        await interview.cancel(reason, req.user._id);
+      }
 
       res.json({
         success: true,
@@ -1490,6 +1520,16 @@ router.get('/history/:applicationId',
         return res.status(404).json({
           success: false,
           message: 'Application not found',
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      // Check permission
+      const hasPermission = await canAccessApplication(req, application);
+      if (!hasPermission) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied for this application',
           timestamp: new Date().toISOString()
         });
       }

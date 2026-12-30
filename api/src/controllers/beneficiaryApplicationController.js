@@ -81,13 +81,11 @@ class BeneficiaryApplicationController {
           });
 
           // Check for draft specifically (beneficiary-based lookup)
-          const draftApplication = await Application.findOne({
+          const draftApplication = beneficiary && await Application.findOne({
             scheme: scheme._id,
+            beneficiary: beneficiary._id,
             ...buildFranchiseReadFilter(req),
             status: 'draft'
-          }).populate('beneficiary', 'phone').then(app => {
-            if (app && app.beneficiary?.phone === req.user.phone) return app;
-            return null;
           });
 
           // Check if scheme has a valid form configuration in database
@@ -1005,22 +1003,27 @@ class BeneficiaryApplicationController {
   }
 
   /**
-   * Cancel application (only if in submitted status)
+   * Cancel application (only if in pending or under_review status)
    * PUT /api/beneficiary/applications/:id/cancel
    */
   async cancelApplication(req, res) {
     try {
       const { id } = req.params;
       const { reason } = req.body;
-      const applicantId = req.user._id;
 
       if (!mongoose.Types.ObjectId.isValid(id)) {
         return ResponseHelper.error(res, 'Invalid application ID', 400);
       }
 
+      // Find beneficiary
+      const beneficiary = await Beneficiary.findOne({ phone: req.user.phone, franchise: req.franchiseId, isDeleted: { $ne: true } });
+      if (!beneficiary) {
+        return ResponseHelper.error(res, 'Beneficiary record not found', 404);
+      }
+
       const application = await Application.findOne({
         _id: id,
-        applicant: applicantId,
+        beneficiary: beneficiary._id,
         franchise: req.franchiseId
       });
 
@@ -1028,8 +1031,8 @@ class BeneficiaryApplicationController {
         return ResponseHelper.error(res, 'Application not found', 404);
       }
 
-      // Only allow cancellation if application is in submitted or under_review status
-      if (!['submitted', 'under_review'].includes(application.status)) {
+      // Only allow cancellation if application is in pending or under_review status
+      if (!['pending', 'under_review'].includes(application.status)) {
         return ResponseHelper.error(res, 'Application cannot be cancelled at this stage', 400);
       }
 
@@ -1038,6 +1041,7 @@ class BeneficiaryApplicationController {
       application.statusHistory.push({
         status: 'cancelled',
         timestamp: new Date(),
+        updatedBy: req.user._id,
         comment: reason || 'Cancelled by applicant'
       });
 
@@ -1046,7 +1050,7 @@ class BeneficiaryApplicationController {
       return ResponseHelper.success(res, {
         application: {
           id: application._id,
-          applicationId: application.applicationId,
+          applicationId: application.applicationNumber,
           status: application.status
         }
       }, 'Application cancelled successfully');

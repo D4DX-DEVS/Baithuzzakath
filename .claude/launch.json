@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "api", "run", "dev"],
+      "port": 8000
+    },
+    {
+      "name": "erp",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "erp", "run", "dev"],
+      "port": 8080
+    }
+  ]
+}
